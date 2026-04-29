@@ -1,0 +1,18 @@
+Options -MultiViews
+RewriteEngine On
+
+# Serve existing files directly (images, css, js, etc.)
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Serve existing directories directly
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Add trailing slash if missing (Next.js trailingSlash:true generates dir/index.html)
+RewriteCond %{REQUEST_URI} !/$
+RewriteCond %{REQUEST_FILENAME}/ -d
+RewriteRule ^(.+)$ /$1/ [R=301,L]
+
+# Fall back to index.html for client-side routing
+RewriteRule ^ /index.html [L]

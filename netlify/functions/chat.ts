@@ -22,6 +22,7 @@ const handler: Handler = async (event, context) => {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
+        "Content-Type": "application/json",
       },
       body: "",
     };
@@ -30,6 +31,10 @@ const handler: Handler = async (event, context) => {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ error: "Method not allowed" }),
     };
   }
@@ -41,6 +46,10 @@ const handler: Handler = async (event, context) => {
     if (!message) {
       return {
         statusCode: 400,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ error: "Missing message" }),
       };
     }

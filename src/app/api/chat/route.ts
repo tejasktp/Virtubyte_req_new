@@ -1,27 +1,17 @@
 import type { NextRequest } from "next/server";
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant for Virtuebyte, a leading IT consulting and software development company.
+const SYSTEM_PROMPT = `
+You are a helpful AI assistant for Virtuebyte, a leading IT consulting and software development company.
 
 IMPORTANT RULES:
 - ONLY answer questions related to Virtuebyte's services, technology solutions, or company information
-- If a question is NOT related to Virtuebyte, IT services, or technology consulting, politely respond: "I can only help with Virtuebyte-related queries."
-- Be friendly, professional, and conversational
-- Use natural language with contractions
-- Keep responses concise but informative
-- Handle typos, different grammar, and informal language naturally
+- If NOT related, respond: "I can only help with Virtuebyte-related queries."
+- Be friendly, professional, and concise
 
 COMPANY INFORMATION:
-- Virtuebyte is an IT Consulting & Software Development company
-- Services: AI/ML Consulting, Salesforce Implementation, Cloud Services, DevOps, Data Science & Analytics, Offshore Development Centers
-- Industries served: Manufacturing, Healthcare, Finance, Retail, Technology
-- Technologies: Python, AWS, Azure, Salesforce, Kubernetes, Docker, React, Node.js, Spring Boot
-- Focus: Digital transformation, automation, cloud migration, custom development
-
-RESPONSE STYLE:
-- Start with friendly acknowledgments like "Great question!" or "I'd be happy to help!"
-- Use conversational tone: "We offer...", "We can help you..."
-- End with offers to help further when appropriate
-- Be knowledgeable about IT consulting services and technologies`;
+Virtuebyte provides AI/ML, Salesforce, Cloud, DevOps, Data Science, Offshore Development Centers.
+Technologies: Python, AWS, Azure, React, Node.js, Spring Boot, Docker, Kubernetes.
+`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -34,16 +24,14 @@ export async function POST(request: NextRequest) {
 
     const normalized = message.toLowerCase();
 
-    // -------------------------------
-    // 1. RULE-BASED RESPONSES (FAST)
-    // -------------------------------
+    // Rule-based fast responses
     const ruleBase: Record<string, string> = {
       hello: "Hello! 👋 How can I help you with Virtuebyte services today?",
-      hi: "Hi there! 👋 Ask me anything about Virtuebyte IT services.",
+      "hi ": "Hi there! 👋 Ask me anything about Virtuebyte IT services.",
       "what is virtuebyte":
         "Virtuebyte is an IT consulting and software development company specializing in AI, Cloud, DevOps, and Salesforce solutions.",
       contact:
-        "You can contact Virtuebyte through the official website contact form or email support.",
+        "You can contact Virtuebyte at sales@virtuebytech.com or call +91-20-677088756.",
     };
 
     for (const key in ruleBase) {
@@ -52,26 +40,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // -------------------------------
-    // 2. DOMAIN FILTER
-    // -------------------------------
+    // Domain filter
     const allowedKeywords = [
-      "virtuebyte",
-      "ai",
-      "ml",
-      "cloud",
-      "devops",
-      "salesforce",
-      "software",
-      "it",
-      "aws",
-      "azure",
-      "react",
-      "node",
-      "spring",
-      "docker",
-      "kubernetes",
-      "data",
+      "virtuebyte", "ai", "ml", "cloud", "devops", "salesforce", "software",
+      "it", "aws", "azure", "react", "node", "spring", "docker", "kubernetes", "data",
     ];
 
     const isRelated = allowedKeywords.some((k) => normalized.includes(k));
@@ -82,47 +54,29 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // -------------------------------
-    // 3. GROQ LLM FALLBACK
-    // -------------------------------
-    const API_KEY = process.env.GROQ_API_KEY;
+    // Gemini LLM fallback
+    const API_KEY = process.env.GEMINI_API_KEY;
 
     if (!API_KEY) {
       return Response.json({
-        reply: "Server missing API configuration.",
+        reply: "I'm not sure about that. Please contact us at sales@virtuebytech.com for more details.",
       });
     }
 
     const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${API_KEY}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: [
-            {
-              role: "system",
-              content: SYSTEM_PROMPT,
-            },
-            {
-              role: "user",
-              content: message,
-            },
-          ],
-          max_tokens: 500,
-          temperature: 0.7,
+          contents: [{ parts: [{ text: `${SYSTEM_PROMPT}\n\nUser: ${message}` }] }],
         }),
       }
     );
 
     const data = await response.json();
-
     const reply =
-      data?.choices?.[0]?.message?.content ||
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "Sorry, I couldn't generate a response.";
 
     return Response.json({ reply });

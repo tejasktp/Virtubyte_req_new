@@ -19,13 +19,15 @@ export function findBestFAQMatch(userQuestion: string): MatchResult {
     }
 
     // Contains match
-    if (normalizedQuestion.includes(faq.question.toLowerCase()) ||
-        faq.question.toLowerCase().includes(normalizedQuestion)) {
+    if (
+      normalizedQuestion.includes(faq.question.toLowerCase()) ||
+      faq.question.toLowerCase().includes(normalizedQuestion)
+    ) {
       return { faq, confidence: 0.9 };
     }
 
     // Keyword match
-    const keywordMatches = faq.keywords.filter(keyword =>
+    const keywordMatches = faq.keywords.filter((keyword) =>
       normalizedQuestion.includes(keyword.toLowerCase())
     );
     if (keywordMatches.length > 0) {
@@ -37,7 +39,10 @@ export function findBestFAQMatch(userQuestion: string): MatchResult {
     }
 
     // Fuzzy similarity
-    const similarity = compareTwoStrings(normalizedQuestion, faq.question.toLowerCase());
+    const similarity = compareTwoStrings(
+      normalizedQuestion,
+      faq.question.toLowerCase()
+    );
     if (similarity > highestConfidence) {
       bestMatch = faq;
       highestConfidence = similarity;
@@ -45,14 +50,4 @@ export function findBestFAQMatch(userQuestion: string): MatchResult {
   }
 
   return { faq: bestMatch, confidence: highestConfidence };
-}
-
-export function isCompanyRelated(question: string): boolean {
-  const companyKeywords = [
-    'virtuebyte', 'medicine', 'pharmacy', 'order', 'cart', 'purchase', 'login', 'register',
-    'delivery', 'payment', 'support', 'prescription', 'healthcare', 'medical store'
-  ];
-
-  const normalized = question.toLowerCase();
-  return companyKeywords.some(keyword => normalized.includes(keyword));
 }

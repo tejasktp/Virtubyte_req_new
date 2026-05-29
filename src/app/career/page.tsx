@@ -121,6 +121,10 @@ export default function CareerPage() {
                 src="https://images.unsplash.com/photo-1551434678-e076c223a692"
                 alt="IT Team Working"
                 className="w-full h-auto rounded-lg"
+                loading="lazy"
+                decoding="async"
+                width={800}
+                height={533}
               />
             </div>
 

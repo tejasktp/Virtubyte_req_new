@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+﻿import LazyImage from "@/components/ui/LazyImage";
 import AnimatedSection from "./AnimatedSection";
 
 interface IconBoxProps {
@@ -30,7 +30,7 @@ export default function IconBox({
  <div className="relative">
  {image && (
  <div className="relative w-full h-44 mb-4 rounded-[20px] overflow-hidden">
- <Image
+ <LazyImage
  src={image}
  alt={`${title} illustration`}
  fill

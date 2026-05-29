@@ -5,20 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>VirtuByte CMS</title>
-    <!-- Netlify Identity Widget — handles email/password login for writers -->
-    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   </head>
   <body>
-    <!-- Decap CMS core -->
-    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-    <script>
-      /**
-       * Since the CMS is served from cPanel (not Netlify), we must
-       * point the Identity widget at the Netlify site that holds
-       * Identity + Git Gateway. Replace the URL below with yours.
-       */
-      if (window.netlifyIdentity) {
-        window.netlifyIdentity.setAPIURL("https://YOUR_NETLIFY_SITE.netlify.app");
+    <!-- Decap CMS — third-party scripts deferred (admin-only, not public site) -->
+    <script
+      defer
+      src="https://identity.netlify.com/v1/netlify-identity-widget.js"
+    ></script>
+    <script defer src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <script defer>
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.netlifyIdentity) return;
+
+        window.netlifyIdentity.setAPIURL(
+          "https://YOUR_NETLIFY_SITE.netlify.app",
+        );
 
         window.netlifyIdentity.on("init", function (user) {
           if (!user) {
@@ -27,7 +28,7 @@
             });
           }
         });
-      }
+      });
     </script>
   </body>
 </html>

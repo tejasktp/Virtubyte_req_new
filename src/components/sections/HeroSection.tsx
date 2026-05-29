@@ -1,54 +1,35 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import LazyImage from "@/components/ui/LazyImage";
 import Link from "next/link";
 import AnimatedSection from "@/components/ui/AnimatedSection";
 
 export default function HeroSection() {
-    const [showVideo, setShowVideo] = useState(false);
-
-    useEffect(() => {
-        const timer = window.setTimeout(() => setShowVideo(true), 1200);
-        return () => window.clearTimeout(timer);
-    }, []);
-
     return (
         <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-            {/* YouTube Video Background */}
-            <div className="absolute inset-0 z-0">
-                {showVideo && (
-                    <iframe
-                        src="https://www.youtube.com/embed/VvqWZOE0fzc?autoplay=1&mute=1&loop=1&playlist=VvqWZOE0fzc&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1"
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] h-[200%] md:w-[150%] md:h-[150%] pointer-events-none"
-                        allow="autoplay; encrypted-media"
-                        allowFullScreen
-                        loading="lazy"
-                        title="Background Video"
-                    />
-                )}
-                <div className="absolute inset-0 bg-[#403068]/90" />
+            {/* CSS background — no third-party video embed */}
+            <div className="absolute inset-0 z-0 bg-[#403068]">
+                <div
+                    className="absolute inset-0 opacity-90"
+                    style={{
+                        background:
+                            "radial-gradient(ellipse 80% 60% at 50% 40%, #5a3d9e 0%, #403068 45%, #2a1d4d 100%)",
+                    }}
+                    aria-hidden
+                />
             </div>
 
             <div className="relative z-10 w-full px-5 md:px-10 lg:px-[60px] py-[40px] md:py-20">
                 <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] items-center gap-8">
                     <div className="lg:ml-[35px]">
                         <AnimatedSection animation="fadeIn">
-{/*                             <p className="text-[14px] font-semibold tracking-[0.08em] text-primary md:text-[15px]">
-                                Trusted IT, Salesforce & Cloud Solutions Provider
-                            </p> */}
-            <h1 className="mb-10 text-[32px] sm:text-[40px] md:text-[48px] lg:text-[56px] xl:text-[64px] font-semibold text-white font-fira leading-[1.15]">
-  Build Scalable Digital Solutions That Drive Real Business Growth
-</h1>
-                            
-{/* <h2 className="font-semibold text-primary italic">Transforming Businesses Through Scalable Software, CRM & AI Solutions</h2>
- */}                        </AnimatedSection>
+                            <h1 className="mb-10 text-[32px] sm:text-[40px] md:text-[48px] lg:text-[56px] xl:text-[64px] font-semibold text-white font-fira leading-[1.15]">
+                                Build Scalable Digital Solutions That Drive Real Business Growth
+                            </h1>
+                        </AnimatedSection>
                         <AnimatedSection animation="fadeInUp" delay={0.2}>
-{/*                             <p className="mt-4 text-[16px] italic text-primary/80 font-medium">
-                                &ldquo;Technology should accelerate growth &mdash; not slow it down.&rdquo;
-                            </p> */}
                             <p className="mt-4 text-[16px] md:text-[18px] leading-[1.5em] md:leading-[1.3em] lg:leading-[24px] text-[#E0E0E0] max-w-2xl tracking-[0.2px] md:tracking-[0.4px]">
-                                Helping businesses around the world leverage technology to transform their operations and unlock the power of data-driven decision-making through Salesforce consulting, AI, cloud transformation, and software development. 
+                                Helping businesses around the world leverage technology to transform their operations and unlock the power of data-driven decision-making through Salesforce consulting, AI, cloud transformation, and software development.
                             </p>
                         </AnimatedSection>
                         <AnimatedSection animation="fadeInUp" delay={0.4}>
@@ -77,14 +58,13 @@ export default function HeroSection() {
                     </div>
 
                     <AnimatedSection animation="fadeIn" className="flex justify-center items-center">
-                        <Image
+                        <LazyImage
                             src="/images/home/hero-banner.webp"
                             alt="Modern office interior representing business technology transformation"
                             width={800}
                             height={800}
                             className="w-full max-w-[800px] h-auto"
                             priority
-                            fetchPriority="high"
                             sizes="(min-width: 1024px) 45vw, 100vw"
                         />
                     </AnimatedSection>
@@ -93,4 +73,3 @@ export default function HeroSection() {
         </section>
     );
 }
-
